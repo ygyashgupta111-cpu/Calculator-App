@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            font-family: Arial, sans-serif;
+        }
+
+        .calculator {
+            width: 320px;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        #display {
+            width: 100%;
+            height: 75px;
+            margin-bottom: 20px;
+            padding: 10px;
+            font-size: 30px;
+            text-align: right;
+            border: none;
+            border-radius: 10px;
+            background: #0f172a;
+            color: white;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            background: #334155;
+            color: white;
+        }
+
+        button:hover {
+            background: #475569;
+        }
+
+        .operator {
+            background: #f59e0b;
+        }
+
+        .clear {
+            background: #ef4444;
+        }
+
+        .equal {
+            background: #16a34a;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <input type="text" id="display" value="0" readonly>
+
+    <div class="buttons">
+
+        <button class="clear" onclick="clearDisplay()">AC</button>
+        <button onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="addValue('/')">÷</button>
+        <button class="operator" onclick="addValue('*')">×</button>
+
+        <button onclick="addValue('7')">7</button>
+        <button onclick="addValue('8')">8</button>
+        <button onclick="addValue('9')">9</button>
+        <button class="operator" onclick="addValue('-')">−</button>
+
+        <button onclick="addValue('4')">4</button>
+        <button onclick="addValue('5')">5</button>
+        <button onclick="addValue('6')">6</button>
+        <button class="operator" onclick="addValue('+')">+</button>
+
+        <button onclick="addValue('1')">1</button>
+        <button onclick="addValue('2')">2</button>
+        <button onclick="addValue('3')">3</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <button class="zero" onclick="addValue('0')">0</button>
+        <button onclick="addValue('.')">.</button>
+
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById("display");
+    let expression = "";
+
+    function addValue(value) {
+        if (display.value === "Error") {
+            expression = "";
+        }
+
+        if ("+-*/".includes(value) && value.length === 1) {
+            if (!expression && value !== "-") return;
+
+            if ("+-*/".includes(expression.slice(-1))) {
+                expression = expression.slice(0, -1);
+            }
+        }
+
+        expression += value;
+        display.value = expression;
+    }
+
+    function clearDisplay() {
+        expression = "";
+        display.value = "0";
+    }
+
+    function deleteLast() {
+        expression = expression.slice(0, -1);
+        display.value = expression || "0";
+    }
+
+    function calculate() {
+        try {
+            if (!expression || !/^[0-9+\-*/.() ]+$/.test(expression)) {
+                throw new Error("Invalid");
+            }
+
+            const result = Function(
+                '"use strict"; return (' + expression + ')'
+            )();
+
+            if (!Number.isFinite(result)) {
+                throw new Error("Invalid result");
+            }
+
+            expression = String(Number(result.toFixed(10)));
+            display.value = expression;
+
+        } catch (error) {
+            display.value = "Error";
+            expression = "";
+        }
+    }
+</script>
+
+</body>
+</html>
